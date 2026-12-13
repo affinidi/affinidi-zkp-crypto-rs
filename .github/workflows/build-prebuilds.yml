@@ -12,7 +12,7 @@ on:
       - ".github/workflows/build-prebuilds.yml"
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: rust-native-prebuilds-${{ github.ref }}
@@ -25,6 +25,8 @@ jobs:
       source_fingerprint: ${{ steps.fp.outputs.source_fingerprint }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Compute source fingerprint
         id: fp
         run: |
@@ -53,6 +55,8 @@ jobs:
     runs-on: macos-14
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Install Rust targets
         run: |
           rustup target add \
@@ -104,6 +108,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Build Android slices in Docker
         run: |
           cat > android-prebuild.Dockerfile <<'EOF'
@@ -179,6 +185,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Build Linux and Windows slices in Docker
         run: |
           cat > desktop-prebuild.Dockerfile <<'EOF'
@@ -235,11 +243,16 @@ jobs:
       - android
       - desktop
     runs-on: ubuntu-24.04
+    # The only job that writes: it creates the release and uploads its assets.
+    permissions:
+      contents: write
     env:
       SOURCE_FINGERPRINT: ${{ needs.prepare.outputs.source_fingerprint }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Download Apple artifacts
         uses: actions/download-artifact@v4
         with:
