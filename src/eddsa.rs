@@ -445,6 +445,11 @@ fn verify_poseidon(
     if !pub_point.is_on_curve() || !r8_point.is_on_curve() {
         return Ok(false);
     }
+    // The identity (0, 1) is not a public key: no private key derives it.
+    // The subgroup check below lets it through, so refuse it here.
+    if pub_point.x == Fr::from(0u64) && pub_point.y == Fr::from(1u64) {
+        return Ok(false);
+    }
     let subgroup_order = &sub_order;
     let pub_cleared = pub_point.mul_scalar(subgroup_order)?;
     let r8_cleared = r8_point.mul_scalar(subgroup_order)?;
@@ -568,6 +573,42 @@ mod tests {
         let parsed: Value = serde_json::from_str(&output).expect("valid derive json");
         assert_eq!(parsed.get("success").and_then(|v| v.as_bool()), Some(true));
         parsed
+    }
+
+    #[test]
+    fn verify_refuses_the_identity_public_key() {
+        // Control: a real key and signature still verify.
+        let private_key_hex = random_private_key_hex();
+        let signed = sign_with_msg_hash(&private_key_hex, "12345");
+        let sig = signed.get("result").expect("signature result");
+        let real = verify_from_parts(
+            "12345",
+            sig.get("Ax").and_then(|v| v.as_str()).expect("Ax"),
+            sig.get("Ay").and_then(|v| v.as_str()).expect("Ay"),
+            sig.get("R8x").and_then(|v| v.as_str()).expect("R8x"),
+            sig.get("R8y").and_then(|v| v.as_str()).expect("R8y"),
+            sig.get("S").and_then(|v| v.as_str()).expect("S"),
+        );
+        assert_eq!(real.get("result").and_then(|v| v.as_bool()), Some(true));
+
+        // The identity point (0, 1) is not a public key any private key
+        // derives, so nothing verifies against it.
+        for msg_hash in ["12345", "67890"] {
+            let output = verify_from_parts(
+                msg_hash,
+                "0",
+                "1",
+                BABYJUB_BASE8_X_DEC,
+                BABYJUB_BASE8_Y_DEC,
+                "1",
+            );
+            assert_eq!(output.get("success").and_then(|v| v.as_bool()), Some(true));
+            assert_eq!(
+                output.get("result").and_then(|v| v.as_bool()),
+                Some(false),
+                "{msg_hash}"
+            );
+        }
     }
 
     #[test]
