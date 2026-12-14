@@ -36,7 +36,8 @@ fn parse_sign_request(input_json: &str) -> Result<SignRequest, String> {
     // Parse from a zeroizing owned copy so plaintext JSON containing private keys
     // is wiped when this helper returns.
     let input_json_owned = Zeroizing::new(input_json.to_owned());
-    serde_json::from_str(&input_json_owned).map_err(|e| format!("Failed to parse input JSON: {}", e))
+    serde_json::from_str(&input_json_owned)
+        .map_err(|e| format!("Failed to parse input JSON: {}", e))
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -182,7 +183,8 @@ pub fn sign_eddsa(input_json: &str) -> Result<String, String> {
             }),
             error: None,
         };
-        return serde_json::to_string(&output).map_err(|e| format!("Failed to serialize output: {}", e));
+        return serde_json::to_string(&output)
+            .map_err(|e| format!("Failed to serialize output: {}", e));
     }
 
     // Decide how to obtain the message hash for EdDSA:
@@ -709,8 +711,14 @@ mod tests {
             sig.get("R8y").and_then(|v| v.as_str()).expect("R8y"),
             "0",
         );
-        assert_eq!(verified.get("success").and_then(|v| v.as_bool()), Some(true));
-        assert_eq!(verified.get("result").and_then(|v| v.as_bool()), Some(false));
+        assert_eq!(
+            verified.get("success").and_then(|v| v.as_bool()),
+            Some(true)
+        );
+        assert_eq!(
+            verified.get("result").and_then(|v| v.as_bool()),
+            Some(false)
+        );
     }
 
     #[test]
@@ -728,7 +736,13 @@ mod tests {
             "0",
             sig.get("S").and_then(|v| v.as_str()).expect("S"),
         );
-        assert_eq!(verified.get("success").and_then(|v| v.as_bool()), Some(true));
-        assert_eq!(verified.get("result").and_then(|v| v.as_bool()), Some(false));
+        assert_eq!(
+            verified.get("success").and_then(|v| v.as_bool()),
+            Some(true)
+        );
+        assert_eq!(
+            verified.get("result").and_then(|v| v.as_bool()),
+            Some(false)
+        );
     }
 }
