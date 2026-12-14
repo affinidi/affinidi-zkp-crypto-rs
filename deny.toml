@@ -1,0 +1,28 @@
+# cargo-deny configuration. The CI cargo-deny job runs
+# `cargo deny check bans licenses sources` against it.
+# Reference: https://embarkstudios.github.io/cargo-deny/
+
+[licenses]
+# Licences accepted in the dependency graph. Each one is needed by at least
+# one crate today. A new dependency under any other licence fails the check
+# until the code owners add that licence here.
+#
+# - Apache-2.0: this crate's own licence, and the only licence of
+#   light-poseidon.
+# - MIT: the only licence of educe, enum-ordinalize, enum-ordinalize-derive
+#   and generic-array (and of zmij, which newer serde_json releases use).
+# - Unicode-3.0: unicode-ident, which the derive macros use at build time,
+#   is under (MIT OR Apache-2.0) AND Unicode-3.0.
+#
+# Every other crate offers MIT or Apache-2.0 as one of its choices.
+allow = ["Apache-2.0", "MIT", "Unicode-3.0"]
+
+# [bans] keeps cargo-deny's defaults: more than one version of a crate is a
+# warning.
+
+[sources]
+# Every crate must come from crates.io. A crate from another registry or from
+# a git repository fails the check until the code owners allow its source
+# here (allow-registry or allow-git).
+unknown-registry = "deny"
+unknown-git = "deny"
