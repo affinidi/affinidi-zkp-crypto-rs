@@ -60,7 +60,10 @@ fn write_error_json(output_json: *mut *mut c_char, message: &str) -> c_int {
 /// - On success, `*output_json` is set to a newly allocated C string that
 ///   **must** be freed with [`poseidon_free_string`].
 #[no_mangle]
-pub unsafe extern "C" fn poseidon_hash(input_json: *const c_char, output_json: *mut *mut c_char) -> c_int {
+pub unsafe extern "C" fn poseidon_hash(
+    input_json: *const c_char,
+    output_json: *mut *mut c_char,
+) -> c_int {
     if input_json.is_null() || output_json.is_null() {
         return -1;
     }
@@ -184,7 +187,9 @@ fn poseidon_hash_bits_from_json(input_json: &str) -> Result<String, String> {
         return Err("Bits input must not be empty".to_string());
     }
     if request.bits.len() > MAX_BITS_LEN {
-        return Err(format!("Bits input exceeds maximum allowed length of {MAX_BITS_LEN}"));
+        return Err(format!(
+            "Bits input exceeds maximum allowed length of {MAX_BITS_LEN}"
+        ));
     }
 
     let hash = poseidon_hash_bits(&request.bits)?;
@@ -235,7 +240,9 @@ fn poseidon_hash_field_elements(input_json: &str) -> Result<String, String> {
         );
     }
     if request.inputs.len() > MAX_POSEIDON_FIELD_INPUTS {
-        return Err(format!("Input array exceeds maximum allowed length of {MAX_POSEIDON_FIELD_INPUTS}"));
+        return Err(format!(
+            "Input array exceeds maximum allowed length of {MAX_POSEIDON_FIELD_INPUTS}"
+        ));
     }
 
     // Convert string inputs to field elements
@@ -299,7 +306,10 @@ fn poseidon_hash_field_elements(input_json: &str) -> Result<String, String> {
 /// - On success, `*output_json` is set to a newly allocated C string that
 ///   **must** be freed with [`eddsa_free_string`].
 #[no_mangle]
-pub unsafe extern "C" fn eddsa_sign(input_json: *const c_char, output_json: *mut *mut c_char) -> c_int {
+pub unsafe extern "C" fn eddsa_sign(
+    input_json: *const c_char,
+    output_json: *mut *mut c_char,
+) -> c_int {
     if input_json.is_null() || output_json.is_null() {
         return -1;
     }
@@ -344,7 +354,10 @@ pub unsafe extern "C" fn eddsa_sign(input_json: *const c_char, output_json: *mut
 /// - On success, `*output_json` is set to a newly allocated C string that
 ///   **must** be freed with [`eddsa_free_string`].
 #[no_mangle]
-pub unsafe extern "C" fn eddsa_verify(input_json: *const c_char, output_json: *mut *mut c_char) -> c_int {
+pub unsafe extern "C" fn eddsa_verify(
+    input_json: *const c_char,
+    output_json: *mut *mut c_char,
+) -> c_int {
     if input_json.is_null() || output_json.is_null() {
         return -1;
     }
@@ -409,13 +422,15 @@ mod tests {
     #[test]
     fn test_eddsa_sign() {
         let key = random_private_key_hex();
-        let input = format!(r#"{{
+        let input = format!(
+            r#"{{
             "operation": "sign",
             "data": {{
                 "bits": [0, 1, 0, 1],
                 "privateKeyHex": "{key}"
             }}
-        }}"#);
+        }}"#
+        );
 
         let input_cstr = CString::new(input).unwrap();
         let mut output_ptr: *mut c_char = ptr::null_mut();
@@ -533,7 +548,10 @@ mod tests {
         let parsed: Value = serde_json::from_str(output_str).unwrap();
         assert_eq!(parsed.get("success").and_then(|v| v.as_bool()), Some(false));
         assert!(
-            parsed.get("error").and_then(|v| v.as_str()).unwrap_or_default()
+            parsed
+                .get("error")
+                .and_then(|v| v.as_str())
+                .unwrap_or_default()
                 .contains("exceeds maximum allowed length"),
             "error should mention length limit"
         );
@@ -543,7 +561,9 @@ mod tests {
     #[test]
     fn test_poseidon_hash_rejects_too_many_field_inputs() {
         // MAX_POSEIDON_FIELD_INPUTS + 1 elements must be rejected.
-        let inputs: Vec<String> = (0..=MAX_POSEIDON_FIELD_INPUTS).map(|i| format!("\"{}\"", i)).collect();
+        let inputs: Vec<String> = (0..=MAX_POSEIDON_FIELD_INPUTS)
+            .map(|i| format!("\"{}\"", i))
+            .collect();
         let input = format!("{{\"inputs\":[{}]}}", inputs.join(","));
         let input_cstr = CString::new(input).unwrap();
         let mut output_ptr: *mut c_char = ptr::null_mut();
@@ -555,7 +575,10 @@ mod tests {
         let parsed: Value = serde_json::from_str(output_str).unwrap();
         assert_eq!(parsed.get("success").and_then(|v| v.as_bool()), Some(false));
         assert!(
-            parsed.get("error").and_then(|v| v.as_str()).unwrap_or_default()
+            parsed
+                .get("error")
+                .and_then(|v| v.as_str())
+                .unwrap_or_default()
                 .contains("exceeds maximum allowed length"),
             "error should mention length limit"
         );
@@ -583,7 +606,10 @@ mod tests {
         let parsed: Value = serde_json::from_str(output_str).unwrap();
         assert_eq!(parsed.get("success").and_then(|v| v.as_bool()), Some(false));
         assert!(
-            parsed.get("error").and_then(|v| v.as_str()).unwrap_or_default()
+            parsed
+                .get("error")
+                .and_then(|v| v.as_str())
+                .unwrap_or_default()
                 .contains("exceeds maximum allowed length"),
             "error should mention length limit"
         );
@@ -606,7 +632,10 @@ mod tests {
         let parsed: Value = serde_json::from_str(output_str).unwrap();
         assert_eq!(parsed.get("success").and_then(|v| v.as_bool()), Some(false));
         assert!(
-            parsed.get("error").and_then(|v| v.as_str()).unwrap_or_default()
+            parsed
+                .get("error")
+                .and_then(|v| v.as_str())
+                .unwrap_or_default()
                 .contains("exceeds maximum allowed size"),
             "error should mention size limit"
         );
