@@ -10,4 +10,9 @@ jobs:
   rust-pipeline:
     uses: affinidi/pipeline-rust/.github/workflows/checks.yaml@main
     with:
-      auditIgnore: "RUSTSEC-2022-0040,RUSTSEC-2023-0071,RUSTSEC-2024-0373"
+      # RUSTSEC-2024-0436, added 2026-12-14: paste is unmaintained and has no
+      # fixed release. It is a proc-macro that ark-ff 0.5 uses at compile time:
+      # it runs inside the compiler and is not linked into this crate's library
+      # or binary. ark-ff 0.6 no longer uses it, so drop this entry when the
+      # arkworks crates move to 0.6.
+      auditIgnore: "RUSTSEC-2022-0040,RUSTSEC-2023-0071,RUSTSEC-2024-0373,RUSTSEC-2024-0436"
