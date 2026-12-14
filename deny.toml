@@ -17,6 +17,12 @@
 # Every other crate offers MIT or Apache-2.0 as one of its choices.
 allow = ["Apache-2.0", "MIT", "Unicode-3.0"]
 
-# [bans] and [sources] keep cargo-deny's defaults: more than one version of
-# a crate is a warning, and so is a crate from a registry other than
-# crates.io or from a git repository.
+# [bans] keeps cargo-deny's defaults: more than one version of a crate is a
+# warning.
+
+[sources]
+# Every crate must come from crates.io. A crate from another registry or from
+# a git repository fails the check until the code owners allow its source
+# here (allow-registry or allow-git).
+unknown-registry = "deny"
+unknown-git = "deny"
