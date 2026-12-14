@@ -10,4 +10,14 @@ jobs:
   rust-pipeline:
     uses: affinidi/pipeline-rust/.github/workflows/checks.yaml@main
     with:
-      auditIgnore: "RUSTSEC-2022-0040,RUSTSEC-2023-0071,RUSTSEC-2024-0373"
+      # RUSTSEC-2024-0436, added 2026-12-14: paste is unmaintained and has no
+      # fixed release. It is a proc-macro that ark-ff 0.5 uses at compile time:
+      # it runs inside the compiler and is not linked into this crate's library
+      # or binary. ark-ff 0.6 no longer uses it, so drop this entry when the
+      # arkworks crates move to 0.6.
+      # RUSTSEC-2025-0055 (tracing-subscriber 0.2.25), ignored 14 Dec 2026: it is
+      # listed in Cargo.lock only because ark-bn254's std feature names an
+      # optional r1cs dependency, so it is never compiled, and this crate does no
+      # logging. The fixed 0.3 line needs the arkworks 0.6 upgrade; drop this
+      # entry with that upgrade.
+      auditIgnore: "RUSTSEC-2022-0040,RUSTSEC-2023-0071,RUSTSEC-2024-0373,RUSTSEC-2024-0436,RUSTSEC-2025-0055"
